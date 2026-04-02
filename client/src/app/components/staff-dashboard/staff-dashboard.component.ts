@@ -14,7 +14,7 @@ export class StaffDashboardComponent implements OnInit {
 
   staffId!: number;
   tasks: Task[] = [];
-  username!:string;
+  username!: string;
 
   // Track which task is being updated
   editingTaskId: number | null = null;
@@ -34,10 +34,8 @@ export class StaffDashboardComponent implements OnInit {
       this.router.navigate(['/login']);
       return;
     }
-    
+
     this.username = localStorage.getItem('username') || 'User';
-
-
     this.staffId = Number(id);
 
     this.statusForm = this.fb.group({
@@ -47,16 +45,38 @@ export class StaffDashboardComponent implements OnInit {
     this.loadAssignedTasks();
   }
 
-  // ✅ Load tasks assigned to this staff
+  // ----- Counters for chips -----
+
+  get openCount(): number {
+    return this.tasks.filter(
+      t => t.status === 'INITIATED'
+    ).length;
+  }
+
+  get inProgressCount(): number {
+    return this.tasks.filter(
+      t => t.status === 'IN_PROGRESS'
+    ).length;
+  }
+
+  get doneCount(): number {
+    return this.tasks.filter(
+      t => t.status === 'COMPLETED' || t.status === 'Completed'
+    ).length;
+  }
+
+  // Load tasks assigned to this staff
   loadAssignedTasks(): void {
     this.staffService
       .getAssignedTasks(this.staffId)
       .subscribe(tasks => this.tasks = tasks);
   }
 
-  // ✅ Enable edit mode for a task
+  // Enable edit mode for a task
   editTask(task: Task): void {
-    if (task.status === 'Completed'||task.status==="COMPLETED") return;
+    if (task.status === 'Completed' || task.status === 'COMPLETED') {
+      return;
+    }
 
     this.editingTaskId = task.id!;
     this.statusForm.patchValue({
@@ -64,9 +84,11 @@ export class StaffDashboardComponent implements OnInit {
     });
   }
 
-  // ✅ Update status
+  // Update status
   updateStatus(): void {
-    if (this.statusForm.invalid || !this.editingTaskId) return;
+    if (this.statusForm.invalid || !this.editingTaskId) {
+      return;
+    }
 
     const { status } = this.statusForm.value;
 
@@ -78,7 +100,7 @@ export class StaffDashboardComponent implements OnInit {
       });
   }
 
-  // ✅ Cancel editing
+  // Cancel editing
   cancelEdit(): void {
     this.editingTaskId = null;
     this.statusForm.reset();

@@ -1,111 +1,151 @@
-<div class="auth-container">
-  <form
-    class="auth-card"
-    [formGroup]="registrationForm"
-    (ngSubmit)="onSubmit()"
-  >
-    <h2>Register</h2>
+<div class="auth-root" [ngClass]="currentTheme">
+  <!-- cursor orb -->
+  <div class="auth-orb"></div>
 
-    <!-- Username -->
-    <div class="form-group">
-      <label for="username">Username</label>
-      <input
-        id="username"
-        type="text"
-        formControlName="username"
-        placeholder="Enter username"
-      />
+  <!-- moving dots -->
+  <div class="dot-layer dot-layer-back"></div>
+  <div class="dot-layer dot-layer-front"></div>
 
-      <small class="error" *ngIf="registrationForm.get('username')?.touched">
-        <span *ngIf="registrationForm.get('username')?.hasError('required')">
-          Username is required
-        </span>
-        <span *ngIf="registrationForm.get('username')?.hasError('usernameTaken')">
-          Username already exists
-        </span>
-      </small>
+  <!-- day / night toggle -->
+  <button
+    type="button"
+    class="auth-theme-toggle"
+    (click)="toggleTheme()"
+    [attr.aria-label]="currentTheme === 'night' ? 'Switch to day mode' : 'Switch to night mode'">
+    <span class="auth-theme-thumb" [ngClass]="currentTheme">
+      <span class="auth-theme-icon" *ngIf="currentTheme === 'night'">🌙</span>
+      <span class="auth-theme-icon" *ngIf="currentTheme === 'day'">☀</span>
+    </span>
+  </button>
+
+  <div class="auth-container-outer">
+    <!-- left side -->
+    <div class="auth-side">
+      <p class="auth-badge">New planner</p>
+      <h1>Open doors for every event.</h1>
+      <p class="auth-sub">
+        Spin up your workspace, invite your crew, and keep every guest list and vendor on track.
+      </p>
     </div>
 
-    <!-- Email -->
-    <div class="form-group">
-      <label for="email">Email</label>
-      <input
-        id="email"
-        type="email"
-        formControlName="email"
-        placeholder="Enter email"
-      />
+    <!-- card -->
+    <div class="auth-card-shell">
+      <form
+        class="auth-card"
+        [formGroup]="registrationForm"
+        (ngSubmit)="onSubmit()">
 
-      <small class="error" *ngIf="registrationForm.get('email')?.touched">
-        <span *ngIf="registrationForm.get('email')?.hasError('required')">
-          Email is required
-        </span>
-        <span *ngIf="registrationForm.get('email')?.hasError('email')">
-          Enter a valid email address
-        </span>
-        <span *ngIf="registrationForm.get('email')?.hasError('emailTaken')">
-          Email already exists
-        </span>
-      </small>
+        <h2>Create account</h2>
+
+        <!-- Username -->
+        <div class="form-group">
+          <label for="username">Username</label>
+          <input
+            id="username"
+            type="text"
+            formControlName="username"
+            placeholder="Enter username" />
+
+          <small class="error" *ngIf="registrationForm.get('username')?.touched">
+            <span *ngIf="registrationForm.get('username')?.hasError('required')">
+              Username is required
+            </span>
+            <span *ngIf="registrationForm.get('username')?.hasError('usernameTaken')">
+              Username already exists
+            </span>
+          </small>
+        </div>
+
+        <!-- Email -->
+        <div class="form-group">
+          <label for="email">Email</label>
+          <input
+            id="email"
+            type="email"
+            formControlName="email"
+            placeholder="Enter email" />
+
+          <small class="error" *ngIf="registrationForm.get('email')?.touched">
+            <span *ngIf="registrationForm.get('email')?.hasError('required')">
+              Email is required
+            </span>
+            <span *ngIf="registrationForm.get('email')?.hasError('email')">
+              Enter a valid email address
+            </span>
+            <span *ngIf="registrationForm.get('email')?.hasError('emailTaken')">
+              Email already exists
+            </span>
+          </small>
+        </div>
+
+        <!-- Password with Font Awesome eye -->
+        <div class="form-group">
+          <label for="password">Password</label>
+
+          <div class="pw-wrapper">
+            <input
+              id="password"
+              [type]="passwordVisible ? 'text' : 'password'"
+              formControlName="password"
+              placeholder="Enter password"
+            />
+
+            <button
+              type="button"
+              class="pw-eye-btn"
+              (click)="togglePassword()"
+              [attr.aria-label]="passwordVisible ? 'Hide password' : 'Show password'">
+              <i class="fa-solid" [ngClass]="passwordVisible ? 'fa-eye-slash' : 'fa-eye'"></i>
+            </button>
+          </div>
+
+          <small
+            class="error"
+            *ngIf="registrationForm.get('password')?.touched &&
+                   registrationForm.get('password')?.invalid">
+            Password must be at least 8 characters
+          </small>
+        </div>
+
+        <!-- Role -->
+        <div class="form-group">
+          <label for="role">Role</label>
+          <select id="role" formControlName="role">
+            <option value="">Select role</option>
+            <option value="PLANNER">Event Planner</option>
+            <option value="STAFF">Staff</option>
+            <option value="CLIENT">Client</option>
+          </select>
+
+          <small
+            class="error"
+            *ngIf="registrationForm.get('role')?.touched &&
+                   registrationForm.get('role')?.invalid">
+            Role is required
+          </small>
+        </div>
+
+        <!-- Success -->
+        <p class="success-message" *ngIf="successMessage">
+          {{ successMessage }}
+        </p>
+
+        <!-- Error -->
+        <p class="error-message" *ngIf="errorMessage">
+          {{ errorMessage }}
+        </p>
+
+        <!-- Submit -->
+        <button type="submit" [disabled]="registrationForm.invalid">
+          Register
+        </button>
+
+        <!-- Navigation -->
+        <p class="redirect">
+          Already have an account?
+          <a routerLink="/login">Login</a>
+        </p>
+      </form>
     </div>
-
-    <!-- Password -->
-    <div class="form-group">
-      <label for="password">Password</label>
-      <input
-        id="password"
-        type="password"
-        formControlName="password"
-        placeholder="Enter password"
-      />
-
-      <small
-        class="error"
-        *ngIf="registrationForm.get('password')?.touched &&
-               registrationForm.get('password')?.invalid"
-      >
-        Password must be at least 8 characters
-      </small>
-    </div>
-
-    <!-- Role -->
-    <div class="form-group">
-      <label for="role">Role</label>
-      <select id="role" formControlName="role">
-        <option value="">Select role</option>
-        <option value="PLANNER">Event Planner</option>
-        <option value="STAFF">Staff</option>
-        <option value="CLIENT">Client</option>
-      </select>
-
-      <small
-        class="error"
-        *ngIf="registrationForm.get('role')?.touched &&
-               registrationForm.get('role')?.invalid"
-      >
-        Role is required
-      </small>
-    </div>
-
-    <!-- Success -->
-    <p class="success-message" *ngIf="successMessage">
-      {{ successMessage }}
-    </p>
-
-    <!-- Error -->
-    <p class="error-message" *ngIf="errorMessage">
-      {{ errorMessage }}
-    </p>
-
-    <!-- Submit -->
-    <button type="submit" [disabled]="registrationForm.invalid">
-      Register
-    </button>
-
-    <!-- Navigation -->
-    <p class="redirect">
-      Already have an account?
-      <a routerLink="/login">Login</a>
-    </p>
-  </form>
+  </div>
 </div>

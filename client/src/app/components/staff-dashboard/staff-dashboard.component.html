@@ -1,55 +1,129 @@
-<div class="top-bar">
-  <div>
-    <h1>Staff Dashboard</h1>
-    <div class="welcome-text">Welcome, {{ username }}</div>
-  </div>
 
-  <button class="logout-btn" (click)="logout()">Logout</button>
-</div>
-<div class="container">
-  <h2>Assigned Tasks</h2>
+<div class="staff-root">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-logo"></div>
+      <div class="sidebar-title">
+        <span>Staff</span>
+        <span>Task Board</span>
+      </div>
+    </div>
 
-  <table>
-    <tr>
-      <th>Description</th>
-      <th>Status</th>
-      <th>Action</th>
-    </tr>
+    <div class="sidebar-user">
+      <div class="sidebar-user-label">You</div>
+      <div class="sidebar-user-name">{{ username }}</div>
+    </div>
 
-    <tr *ngFor="let task of tasks">
-      <td>{{ task.description }}</td>
-      <td>{{ task.status }}</td>
-      <td>
-        <button
-          (click)="editTask(task)"
-          [disabled]="task.status === 'Completed'||task.status==='COMPLETED'">
-          Update Status
-        </button>
-      </td>
-    </tr>
-  </table>
-
-  <!-- ✅ Status Update Form -->
-  <div *ngIf="editingTaskId">
-
-    <h3>Update Task Status</h3>
-
-    <form [formGroup]="statusForm" (ngSubmit)="updateStatus()">
-
-      <select formControlName="status">
-  <option value="IN_PROGRESS">In Progress</option>
-  <option value="COMPLETED">Completed</option>
-  </select>
-
-      <button type="submit" [disabled]="statusForm.invalid">
-        Update
+    <nav class="sidebar-nav">
+      <button type="button" class="active">
+        <span>Assigned Tasks</span>
+        <span class="badge-dot"></span>
       </button>
+    </nav>
 
-      <button type="button" (click)="cancelEdit()">
-        Cancel
+    <div class="sidebar-footer">
+      <button class="logout-btn" type="button" (click)="logout()">
+        Logout
       </button>
-    </form>
+    </div>
+  </aside>
 
-  </div>
+  <!-- Main -->
+  <main class="main">
+    <header class="top-bar">
+      <div>
+        <h1>Task Control Panel</h1>
+        <div class="welcome-text">
+          Track your assignments and update their status in real time.
+        </div>
+      </div>
+    </header>
 
+    <div class="container">
+      <section class="section-card">
+        <div class="section-header-row">
+          <div>
+            <h2>Assigned Tasks</h2>
+            <p class="section-sub">
+              Update progress and mark tasks complete as you go.
+            </p>
+          </div>
+
+          <div class="chips-row">
+            <span class="chip chip-open">
+              Open: {{ openCount }}
+            </span>
+            <span class="chip chip-progress">
+              In Progress: {{ inProgressCount }}
+            </span>
+            <span class="chip chip-done">
+              Done: {{ doneCount }}
+            </span>
+          </div>
+        </div>
+
+        <div class="content-layout">
+          <!-- Table -->
+          <div class="table-card">
+            <table>
+              <tr>
+                <th>Description</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+
+              <tr *ngFor="let task of tasks">
+                <td>{{ task.description }}</td>
+                <td class="status-pill">
+                  <span
+                    [ngClass]="{
+                      'status-initiated': task.status === 'INITIATED',
+                      'status-in-progress': task.status === 'IN_PROGRESS',
+                      'status-completed': task.status === 'COMPLETED' || task.status === 'Completed'
+                    }">
+                    {{ task.status }}
+                  </span>
+                </td>
+                <td>
+                  <button
+                    (click)="editTask(task)"
+                    [disabled]="task.status === 'Completed' || task.status === 'COMPLETED'">
+                    Edit
+                  </button>
+                </td>
+              </tr>
+            </table>
+          </div>
+
+          <!-- Inline update panel -->
+          <div class="form-card" *ngIf="editingTaskId">
+            <h3>Update Task Status</h3>
+
+            <form
+              [formGroup]="statusForm"
+              (ngSubmit)="updateStatus()"
+              class="form-vertical">
+
+              <label class="field-label">Status</label>
+              <select formControlName="status">
+                <option value="IN_PROGRESS">In Progress</option>
+                <option value="COMPLETED">Completed</option>
+              </select>
+
+              <div class="form-actions">
+                <button type="submit" class="primary" [disabled]="statusForm.invalid">
+                  Update
+                </button>
+
+                <button type="button" class="secondary" (click)="cancelEdit()">
+                  Cancel
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
 </div>

@@ -8,11 +8,11 @@ import { AppComponent } from './app.component';
 import { LoginComponent } from './components/login/login.component';
 import { RegisterComponent } from './components/register/register.component';
 import { PlannerDashboardComponent } from './components/planner-dashboard/planner-dashboard.component';
+import { StaffDashboardComponent } from './components/staff-dashboard/staff-dashboard.component';
+import { ClientDashboardComponent } from './components/client-dashboard/client-dashboard.component';
 
 import { routes } from './app.routes';
 import { AuthInterceptor } from './services/auth.interceptor';
-import { StaffDashboardComponent } from './components/staff-dashboard/staff-dashboard.component';
-import { ClientDashboardComponent } from './components/client-dashboard/client-dashboard.component';
 
 @NgModule({
   declarations: [
@@ -28,13 +28,13 @@ import { ClientDashboardComponent } from './components/client-dashboard/client-d
     HttpClientModule,
     ReactiveFormsModule,
     FormsModule,
-    RouterModule.forRoot(routes) 
+    RouterModule.forRoot(routes)
   ],
   providers: [
     {
       provide: HTTP_INTERCEPTORS,
       useClass: AuthInterceptor,
-      multi: true   
+      multi: true
     }
   ],
   bootstrap: [AppComponent]

@@ -1,62 +1,129 @@
-<div class="top-bar">
-  <div>
-    <h1>Client Dashboard</h1>
-    <div class="welcome-text">Welcome, {{ username }}</div>
-  </div>
+<div class="client-root">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-logo"></div>
+      <div class="sidebar-title">
+        <span>Client</span>
+        <span>Experience Hub</span>
+      </div>
+    </div>
 
-  <button class="logout-btn" (click)="logout()">Logout</button>
-</div>
-<div class="container">
+    <div class="sidebar-user">
+      <div class="sidebar-user-label">Logged in as</div>
+      <div class="sidebar-user-name">{{ username }}</div>
+    </div>
 
-  <h2>Events</h2>
-
-  <table>
-    <tr>
-      <th>Title</th>
-      <th>Date</th>
-      <th>Location</th>
-      <th>Status</th>
-      <th>Feedback</th>
-      <th>Action</th>
-    </tr>
-
-    <tr *ngFor="let event of events">
-      <td>{{ event.title }}</td>
-      <td>{{ event.date | date:'dd-MM-yyyy HH:mm' }}</td>
-      <td>{{ event.location }}</td>
-      <td>{{ event.status }}</td>
-      <td>{{ event.feedback || 'No Feedback' }}</td>
-      <td>
-        <button (click)="editFeedback(event)">
-          {{ event.feedback ? 'Edit Feedback' : 'Add Feedback' }}
-        </button>
-      </td>
-    </tr>
-  </table>
-
-  <!-- ✅ Feedback Form -->
-  <div *ngIf="editingEventId">
-
-    <h3>Submit Feedback</h3>
-
-    <form [formGroup]="feedbackForm" (ngSubmit)="submitFeedback()">
-
-      <textarea
-        formControlName="feedback"
-        placeholder="Enter your feedback"
-        rows="4">
-      </textarea>
-
-      <button type="submit" [disabled]="feedbackForm.invalid">
-        Submit
+    <nav class="sidebar-nav">
+      <button type="button" class="active">
+        <span>My Events</span>
+        <span class="badge-dot"></span>
       </button>
+    </nav>
 
-      <button type="button" (click)="cancelEdit()">
-        Cancel
+    <div class="sidebar-footer">
+      <button class="logout-btn" type="button" (click)="logout()">
+        Logout
       </button>
+    </div>
+  </aside>
 
-    </form>
+  <!-- Main -->
+  <main class="main">
+    <header class="top-bar">
+      <div>
+        <h1>Event Feedback Panel</h1>
+        <div class="welcome-text">
+          Review your events and share feedback to refine future experiences.
+        </div>
+      </div>
+    </header>
 
-  </div>
+    <div class="container">
+      <section class="section-card">
+        <div class="section-header-row">
+          <div>
+            <h2>Your Events</h2>
+            <p class="section-sub">
+              See upcoming and past events, and add feedback when you are ready.
+            </p>
+          </div>
+        </div>
 
+        <div class="content-layout">
+          <!-- Events table -->
+          <div class="table-card">
+            <table>
+              <tr>
+                <th>Title</th>
+                <th>Date</th>
+                <th>Location</th>
+                <th>Status</th>
+                <th>Feedback</th>
+                <th>Action</th>
+              </tr>
+
+              <tr *ngFor="let event of events">
+                <td>{{ event.title }}</td>
+                <td>{{ event.date | date:'dd-MM-yyyy HH:mm' }}</td>
+                <td>{{ event.location }}</td>
+                <td class="status-pill">
+                  <span
+                    [ngClass]="{
+                      'status-initiated': event.status === 'INITIATED',
+                      'status-in-progress': event.status === 'IN_PROGRESS',
+                      'status-completed': event.status === 'COMPLETED'
+                    }">
+                    {{ event.status }}
+                  </span>
+                </td>
+                <td class="feedback-text">
+                  {{ event.feedback || 'No Feedback' }}
+                </td>
+                <td>
+                  <button
+                    (click)="event.status === 'COMPLETED' && editFeedback(event)"
+                    [disabled]="event.status !== 'COMPLETED'">
+                    {{ event.feedback ? 'Edit Feedback |' : 'Add Feedback |' }}
+                  </button>
+
+                  <div class="hint" *ngIf="event.status !== 'COMPLETED'">
+                    Feedback available after event is completed
+                  </div>
+                </td>
+              </tr>
+            </table>
+          </div>
+
+          <!-- Feedback form panel -->
+          <div class="form-card" *ngIf="editingEventId">
+            <h3>Submit Feedback</h3>
+
+            <form
+              [formGroup]="feedbackForm"
+              (ngSubmit)="submitFeedback()"
+              class="form-vertical">
+
+              <label class="field-label">Your Feedback</label>
+              <textarea
+                formControlName="feedback"
+                placeholder="Share your thoughts about this event"
+                rows="5">
+              </textarea>
+
+              <div class="form-actions">
+                <button type="submit" class="primary" [disabled]="feedbackForm.invalid">
+                  Submit
+                </button>
+
+                <button type="button" class="secondary" (click)="cancelEdit()">
+                  Cancel
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
 </div>

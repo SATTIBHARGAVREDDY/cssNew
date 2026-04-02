@@ -1,173 +1,242 @@
-<div class="top-bar">
-  <div>
-    <h1>Planner Dashboard</h1>
-    <div class="welcome-text">Welcome, {{ username }}</div>
-  </div>
-
-  <div class="nav-actions">
-    <button class="nav-btn" (click)="navigateTo('events')">Manage Events</button>
-    <button class="nav-btn" (click)="navigateTo('tasks')">Manage Tasks</button>
-    <button class="logout-btn" (click)="logout()">Logout</button>
-  </div>
-</div>
-
-<div class="container">
-
-  <!-- ================= EVENTS ================= -->
-  <section *ngIf="showEvents" class="section-card">
-    <h2>Events</h2>
-
-    <div class="form-card">
-      <h3>{{ editingEventId ? 'Edit Event' : 'Create Event' }}</h3>
-
-      <form [formGroup]="eventForm" (ngSubmit)="submitEvent()" class="grid-form">
-
-        <div>
-          <input formControlName="title" placeholder="Event Title">
-          <small class="error" *ngIf="eventForm.get('title')?.touched && eventForm.get('title')?.invalid">
-            Title is required
-          </small>
-        </div>
-
-        <div>
-          <input type="datetime-local" formControlName="date">
-          <small class="error" *ngIf="eventForm.get('date')?.touched && eventForm.get('date')?.invalid">
-            Date is required
-          </small>
-        </div>
-
-        <div>
-          <input formControlName="location" placeholder="Location">
-          <small class="error" *ngIf="eventForm.get('location')?.touched && eventForm.get('location')?.invalid">
-            Location is required
-          </small>
-        </div>
-
-        <div>
-          <select formControlName="status">
-            <option value="" disabled>Select Status</option>
-            <option value="INITIATED">Initiated</option>
-            <option value="IN_PROGRESS">In Progress</option>
-            <option value="COMPLETED">Completed</option>
-          </select>
-          <small class="error" *ngIf="eventForm.get('status')?.touched && eventForm.get('status')?.invalid">
-            Status is required
-          </small>
-        </div>
-
-        <div class="full">
-          <textarea
-            formControlName="description"
-            placeholder="Event Description"
-            rows="2">
-          </textarea>
-          <small class="error" *ngIf="eventForm.get('description')?.touched && eventForm.get('description')?.invalid">
-            Description is required
-          </small>
-        </div>
-
-        <div class="form-actions">
-          <button type="submit" class="primary" [disabled]="eventForm.invalid">
-            {{ editingEventId ? 'Update Event' : 'Create Event' }}
-          </button>
-
-          <button
-            type="button"
-            class="secondary"
-            *ngIf="editingEventId"
-            (click)="resetEventForm()">
-            Cancel
-          </button>
-        </div>
-
-      </form>
+<div class="planner-root">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-logo"></div>
+      <div class="sidebar-title">
+        <span>Event Planner</span>
+        <span>Control Center</span>
+      </div>
     </div>
 
-    <table>
-      <tr>
-        <th>Title</th>
-        <th>Status</th>
-        <th>Location</th>
-        <th>Date</th>
-        <th>Description</th>
-        <th>Action</th>
-      </tr>
-
-      <tr *ngFor="let e of events">
-        <td>{{ e.title }}</td>
-        <td>{{ formatStatus(e.status) }}</td>
-        <td>{{ e.location }}</td>
-        <td>{{ e.date | date:'dd-MM-yyyy HH:mm' }}</td>
-        <td>{{ e.description }}</td>
-        <td>
-          <button (click)="editEvent(e)" [disabled]="e.status === 'COMPLETED'">
-            Edit
-          </button>
-        </td>
-      </tr>
-    </table>
-  </section>
-
-  <!-- ================= TASKS ================= -->
-  <section *ngIf="showTasks" class="section-card">
-    <h2>Tasks</h2>
-
-    <div class="form-card">
-      <h3>Create Task</h3>
-
-      <form [formGroup]="taskForm" (ngSubmit)="submitTask()" class="grid-form">
-
-        <div>
-          <input formControlName="description" placeholder="Task Description">
-          <small class="error" *ngIf="taskForm.get('description')?.touched && taskForm.get('description')?.invalid">
-            Task description is required
-          </small>
-        </div>
-
-        <div>
-          <select formControlName="status">
-            <option value="" disabled>Select Status</option>
-            <option value="INITIATED">Initiated</option>
-          </select>
-          <small class="error" *ngIf="taskForm.get('status')?.touched && taskForm.get('status')?.invalid">
-            Status is required
-          </small>
-        </div>
-
-        <div>
-          <select formControlName="staffId">
-            <option value="">Assign Staff</option>
-            <option *ngFor="let s of staffs" [value]="s.id">
-              {{ s.username }}
-            </option>
-          </select>
-          <small class="error" *ngIf="taskForm.get('staffId')?.touched && taskForm.get('staffId')?.invalid">
-            Staff selection is required
-          </small>
-        </div>
-
-        <div class="form-actions">
-          <button type="submit" class="primary" [disabled]="taskForm.invalid">
-            Create Task
-          </button>
-        </div>
-
-      </form>
+    <div class="sidebar-user">
+      <div class="sidebar-user-label">Signed in as</div>
+      <div class="sidebar-user-name">{{ username }}</div>
     </div>
 
-    <table>
-      <tr>
-        <th>Description</th>
-        <th>Status</th>
-        <th>Assigned Staff</th>
-      </tr>
+    <div class="sidebar-nav">
+      <button
+        type="button"
+        (click)="navigateTo('events')"
+        [class.active]="showEvents">
+        <span>Events</span>
+        <span class="badge-dot"></span>
+      </button>
 
-      <tr *ngFor="let t of tasks">
-        <td>{{ t.description }}</td>
-        <td>{{ formatStatus(t.status) }}</td>
-        <td>{{ t.assignedStaff?.username || 'Not Assigned' }}</td>
-      </tr>
-    </table>
-  </section>
+      <button
+        type="button"
+        (click)="navigateTo('tasks')"
+        [class.active]="showTasks">
+        <span>Tasks</span>
+        <span class="badge-dot"></span>
+      </button>
+    </div>
 
+    <div class="sidebar-footer">
+      <button class="logout-btn" type="button" (click)="logout()">
+        Logout
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <main class="main">
+    <div class="top-bar">
+      <div>
+        <h1>Planner Dashboard</h1>
+        <div class="welcome-text">
+          Curate experiences, {{ username }}.
+        </div>
+      </div>
+
+      <div class="top-metrics">
+        <div class="top-metric-pill">
+          Total events: {{ events.length }}
+        </div>
+        <div class="top-metric-pill">
+          Tasks: {{ tasks.length }}
+        </div>
+        <div class="top-metric-pill">
+          Team: {{ staffs.length }}
+        </div>
+      </div>
+    </div>
+
+    <div class="container">
+      <!-- EVENTS -->
+      <section *ngIf="showEvents" class="section-card">
+        <div class="section-card-header">
+          <h2>Events</h2>
+          <div class="section-pill">Timeline & Details</div>
+        </div>
+
+        <div class="form-card">
+          <h3>{{ editingEventId ? 'Edit Event' : 'Create Event' }}</h3>
+
+          <form [formGroup]="eventForm" (ngSubmit)="submitEvent()" class="grid-form">
+
+            <div>
+              <input formControlName="title" placeholder="Event Title" />
+              <small class="error" *ngIf="eventForm.get('title')?.touched && eventForm.get('title')?.invalid">
+                Title is required
+              </small>
+            </div>
+
+            <div>
+              <input type="datetime-local" formControlName="date" />
+              <small class="error" *ngIf="eventForm.get('date')?.touched && eventForm.get('date')?.invalid">
+                Date is required
+              </small>
+            </div>
+
+            <div>
+              <input formControlName="location" placeholder="Location" />
+              <small class="error" *ngIf="eventForm.get('location')?.touched && eventForm.get('location')?.invalid">
+                Location is required
+              </small>
+            </div>
+
+            <div>
+              <select formControlName="status">
+                <option value="" disabled>Select Status</option>
+                <option value="INITIATED">Initiated</option>
+                <option value="IN_PROGRESS">In Progress</option>
+                <option value="COMPLETED">Completed</option>
+              </select>
+              <small class="error" *ngIf="eventForm.get('status')?.touched && eventForm.get('status')?.invalid">
+                Status is required
+              </small>
+            </div>
+
+            <div class="full">
+              <textarea
+                formControlName="description"
+                placeholder="Event Description"
+                rows="2">
+              </textarea>
+              <small class="error" *ngIf="eventForm.get('description')?.touched && eventForm.get('description')?.invalid">
+                Description is required
+              </small>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" class="primary" [disabled]="eventForm.invalid">
+                {{ editingEventId ? 'Update Event' : 'Create Event' }}
+              </button>
+
+              <button
+                type="button"
+                class="secondary"
+                *ngIf="editingEventId"
+                (click)="resetEventForm()">
+                Cancel
+              </button>
+            </div>
+
+          </form>
+        </div>
+
+        <table>
+          <tr>
+            <th>Title</th>
+            <th>Status</th>
+            <th>Location</th>
+            <th>Date</th>
+            <th>Description</th>
+            <th>Action</th>
+          </tr>
+
+          <tr *ngFor="let e of events">
+            <td>{{ e.title }}</td>
+            <td class="status-pill">
+              <span
+                [ngClass]="{
+                  'status-initiated': e.status === 'INITIATED',
+                  'status-in-progress': e.status === 'IN_PROGRESS',
+                  'status-completed': e.status === 'COMPLETED'
+                }">
+                {{ formatStatus(e.status) }}
+              </span>
+            </td>
+            <td>{{ e.location }}</td>
+            <td>{{ e.date | date:'dd-MM-yyyy HH:mm' }}</td>
+            <td>{{ e.description }}</td>
+            <td>
+              <button (click)="editEvent(e)" [disabled]="e.status === 'COMPLETED'">
+                Edit
+              </button>
+            </td>
+          </tr>
+        </table>
+      </section>
+
+      <!-- TASKS -->
+      <section *ngIf="showTasks" class="section-card">
+        <div class="section-card-header">
+          <h2>Tasks</h2>
+          <div class="section-pill section-pill-secondary">Crew & Follow-ups</div>
+        </div>
+
+        <div class="form-card">
+          <h3>Create Task</h3>
+
+          <form [formGroup]="taskForm" (ngSubmit)="submitTask()" class="grid-form">
+
+            <div>
+              <input formControlName="description" placeholder="Task Description" />
+              <small class="error" *ngIf="taskForm.get('description')?.touched && taskForm.get('description')?.invalid">
+                Task description is required
+              </small>
+            </div>
+
+            <div>
+              <select formControlName="status">
+                <option value="" disabled>Select Status</option>
+                <option value="INITIATED">Initiated</option>
+              </select>
+              <small class="error" *ngIf="taskForm.get('status')?.touched && taskForm.get('status')?.invalid">
+                Status is required
+              </small>
+            </div>
+
+            <div>
+              <select formControlName="staffId">
+                <option value="">Assign Staff</option>
+                <option *ngFor="let s of staffs" [value]="s.id">
+                  {{ s.username }}
+                </option>
+              </select>
+              <small class="error" *ngIf="taskForm.get('staffId')?.touched && taskForm.get('staffId')?.invalid">
+                Staff selection is required
+              </small>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" class="primary" [disabled]="taskForm.invalid">
+                Create Task
+              </button>
+            </div>
+
+          </form>
+        </div>
+
+        <table>
+          <tr>
+            <th>Description</th>
+            <th>Status</th>
+            <th>Assigned Staff</th>
+          </tr>
+
+          <tr *ngFor="let t of tasks">
+            <td>{{ t.description }}</td>
+            <td class="status-pill">
+              <span class="status-initiated">{{ formatStatus(t.status) }}</span>
+            </td>
+            <td>{{ t.assignedStaff?.username || 'Not Assigned' }}</td>
+          </tr>
+        </table>
+      </section>
+
+    </div>
+  </main>
 </div>
